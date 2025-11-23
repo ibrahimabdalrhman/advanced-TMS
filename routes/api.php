@@ -18,6 +18,7 @@ Route::middleware('auth:sanctum')->group(
             Route::post('/', [ProjectController::class, 'create'] );
             Route::put('/{id}', [ProjectController::class, 'edit'] );
             Route::delete('/{id}', [ProjectController::class, 'delete'] );
+            Route::put('add-users/{id}', [ProjectController::class, 'addUsers'] );
         });
 
     }

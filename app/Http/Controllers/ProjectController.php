@@ -10,7 +10,6 @@ class ProjectController extends Controller
     //
     public function create(Request $request)
     {
-
         $data = $request->validate([
             'name' => 'required|string|min:2',
             'description' => 'nullable|string|max:255',
@@ -25,7 +24,6 @@ class ProjectController extends Controller
             'project' => $project,
         ], 201);
     }
-
 
     public function edit(Request $request, $id)
     {
@@ -77,10 +75,39 @@ class ProjectController extends Controller
             );
         }
 
-         Project::findOrFail($id)->delete();
+        Project::findOrFail($id)->delete();
 
         return response()->json(['message' => 'project deleted successfully'],  200);
     }
 
-    
+    public function addUsers(Request $request, $id)
+    {
+        $request->validate([
+            'users' => 'array',
+            'users.*'=>'exists:users,id'
+        ]);
+        $role = $request->user()->projects()->findOrFail($id)->pivot->role;
+        $canEdit = in_array($role, ['admin', 'manager']);
+        if (!$canEdit) {
+            return response()->json(
+                [
+                    'message' => 'You do not have permission to edit this project',
+                ],
+                403
+            );
+        }
+
+        $project = Project::findOrFail($id);
+
+        foreach( $request->users as $userId) {
+            $project->user()->syncWithoutDetaching([
+                $userId => ['role' => 'user']
+            ]);
+        }
+
+        return response()->json([
+            'message' => 'users added succssfully',
+        ] , 200);
+    }
 }
+
