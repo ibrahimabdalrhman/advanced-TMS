@@ -48,11 +48,11 @@ class AuthController extends Controller
 
     public function logout(Request $request){
 
-        $request->user()->currentAccessToken()->delete();
+        $request->users()->currentAccessToken()->delete();
         return response()->json(['mesage' => 'Logged out Successfully']);
     }
 
     public function profile(Request $request){
-        return response(['user'=> $request->user()]);
+        return response(['user'=> $request->users()]);
     }
 }

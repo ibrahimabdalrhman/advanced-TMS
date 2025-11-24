@@ -17,7 +17,7 @@ class ProjectController extends Controller
 
         $project = Project::create($data);
 
-        $request->user()->projects()->attach($project->id, ['role' => 'admin']);
+        $request->users()->projects()->attach($project->id, ['role' => 'admin']);
 
         return response()->json([
             'message' => 'Project created successfully',
@@ -33,7 +33,7 @@ class ProjectController extends Controller
             'description' => 'nullable|string|max:'
         ]);
 
-        $role = $request->user()->projects()->findOrFail($id)->pivot->role;
+        $role = $request->users()->projects()->findOrFail($id)->pivot->role;
         $canEdit = in_array($role, ['admin', 'manager']);
         if (!$canEdit) {
             return response()->json(
@@ -55,7 +55,7 @@ class ProjectController extends Controller
 
     public function delete($id)
     {
-        $projectUser = request()->user()->projects()->find($id);
+        $projectUser = request()->users()->projects()->find($id);
 
         if (!$projectUser) {
             return response()->json([
@@ -63,7 +63,7 @@ class ProjectController extends Controller
             ], 404);
         }
 
-        $role = request()->user()->projects()->findOrFail($id)->pivot->role;
+        $role = request()->users()->projects()->findOrFail($id)->pivot->role;
         $canDelete = in_array($role, ['admin']);
         if (!$canDelete) {
             return response()->json(
@@ -86,7 +86,7 @@ class ProjectController extends Controller
             'users' => 'array',
             'users.*'=>'exists:users,id'
         ]);
-        $role = $request->user()->projects()->findOrFail($id)->pivot->role;
+        $role = $request->users()->projects()->findOrFail($id)->pivot->role;
         $canEdit = in_array($role, ['admin', 'manager']);
         if (!$canEdit) {
             return response()->json(
@@ -100,7 +100,7 @@ class ProjectController extends Controller
         $project = Project::findOrFail($id);
 
         foreach( $request->users as $userId) {
-            $project->user()->syncWithoutDetaching([
+            $project->users()->syncWithoutDetaching([
                 $userId => ['role' => 'user']
             ]);
         }
@@ -109,5 +109,7 @@ class ProjectController extends Controller
             'message' => 'users added succssfully',
         ] , 200);
     }
+
+    
 }
 

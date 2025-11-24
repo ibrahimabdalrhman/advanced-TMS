@@ -8,7 +8,7 @@ class Project extends Model
 {
     //
     protected $fillable = ['name' , 'description'];
-    public function user(){
+    public function users(){
         return $this->belongsToMany(User::class);
     }
 }
